@@ -317,7 +317,9 @@ def table_inputs(table_dir: str | Path | None = None) -> dict[int, dict[str, str
     -------
     dict
         Z -> the index.csv row as strings: 'symbol', 'form', 'srim_phase', 'density_g_cm3'
-        (g/cm3, 25 degC), 'target_mass_u' (u), 'density_flag', and the two file names.
+        (g/cm3, 25 degC), 'target_mass_u' (u), 'density_source' and 'mass_source' (full
+        citation with link), 'density_flag' and 'mass_flag' (caveats; '' if none), and the
+        file names.
     """
     with open(
         Path(table_dir or TABLE_DIR) / "index.csv", encoding="utf-8-sig", newline=""

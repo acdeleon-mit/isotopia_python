@@ -393,12 +393,20 @@ Later changes that are not in ISOTOPIA 2.23:
    - **Changed modules**: `inputdeck.py` (keywords, checks, input echo), `rates.py`
      (`setup_stopping`, beam spectrum), `run.py`, `state.py`, `kinetics.py` (atoms per cm3),
      `output.py` (two summary lines), `__main__.py`, `constants.py`.
-10. **Numbered layers around the target** (`layer`; charged particles; new):
-   - **Input**: `layer <n> <element or alloy> <thickness in cm> [density in g/cm^3]` for each capsule
-     layer, and `layer <n> target` to say which layer is the target. The beam crosses layer
-     1 first, then 2, 3, ...; the numbers must run 1, 2, 3, ... with each used once, and the
-     lines can be in any order. The target's material still comes from `element`, `mass` and
-     `rho`, and its thickness from `thickness` (or `Eback`). Example, an aluminium capsule:
+10. **Numbered layers in front of and behind the target** (`layer`; charged particles; new):
+   - **Geometry**: one-dimensional. The target and every layer are flat, parallel slabs of
+     unlimited length and width, perpendicular to the beam, in the order of their numbers.
+     A layer has only a material (element or alloy), a density and a thickness along the
+     beam, and the beam crosses each one head-on. A layer cannot surround or enclose the
+     target: the side walls of a real capsule are not modelled, only material directly in
+     front of and behind the target. Atoms are counted in the column under the beam,
+     `Area` × the beam's path length in the layer, with the same `Area` for every layer.
+   - **Input**: `layer <n> <element or alloy> <thickness in cm> [density in g/cm^3]` for each
+     layer other than the target, and `layer <n> target` to say which layer is the target.
+     The beam crosses layer 1 first, then 2, 3, ...; the numbers must run 1, 2, 3, ... with
+     each used once, and the lines can be in any order. The target's material still comes
+     from `element`, `mass` and `rho`, and its thickness from `thickness` (or `Eback`).
+     Example, a Mo target with an aluminium slab in front of it and another behind it:
      ```text
      projectile p
      element Mo
@@ -430,7 +438,7 @@ Later changes that are not in ISOTOPIA 2.23:
      layer is uniform and crossed along its thickness.
    - **Changed modules**: `inputdeck.py` (keyword, checks, input echo), `rates.py`
      (`setup_stopping`), `state.py` (`Layer`, `target_layer`), `output.py` (layer table).
-11. **Isotope production in the layers** (new; for choosing capsule materials):
+11. **Isotope production in the layers** (new; for choosing the materials of the non-target layers):
    - Every layer the beam reaches is also run as a target of its own: the natural element
      at the layer's density, the same beam, current, area and times, between the E-in and
      E-out of the layer table (or, if the beam stops in the layer, from E-in down to the
@@ -444,7 +452,7 @@ Later changes that are not in ISOTOPIA 2.23:
      library gets a warning in the main output in place of results; the run continues.
    - **Limits**: only the primary beam is followed, at its mean energy. Activation by
      secondary neutrons or other particles from the target or a neighbouring layer is not
-     included, and it can matter for capsule choice. Layers are natural elements (or alloys
+     included, and it can matter for the choice of layer materials. Layers are natural elements (or alloys
      of natural elements, item 15), from `files/abundance`: an `abundance` file given for the
      target applies to the target alone.
    - **Check**: the folder of a layer holds the same results as running that layer alone

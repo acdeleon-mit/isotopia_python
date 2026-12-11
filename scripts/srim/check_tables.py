@@ -1,12 +1,15 @@
 """Check SRIM stopping tables made by make_tables.py (all 92 elements, H to U).
 
-Usage:  python scripts/srim/check_tables.py <particle> element_data.csv <output folder>
+Usage:  python scripts/srim/check_tables.py <particle> <output folder>
 
-1. Header density equals the sheet density; the target mass implied by the header (N_A*rho/n)
-   and by the footer factor for MeV/(mg/cm2) (0.602214/M) equals the sheet mass.
+1. Header density equals the index.csv density; the target mass implied by the header
+   (N_A*rho/n) and by the footer factor for MeV/(mg/cm2) (0.602214/M) equals the index.csv mass.
 2. SRIM's gas flag is set exactly for srim_phase == gas.
 3. Every file has the same energy grid, 1 keV to 250 MeV.
 4. Electronic stopping vs ISOTOPIA's Bethe-Bloch (manual Eqs. 4.29-4.32) at 10-250 MeV.
+
+For developers only: end users never run SRIM; they use the tables and index.csv shipped in
+isotopia_py/srim_tables/. Reads index.csv from that folder, so it needs nothing outside the repo.
 """
 import csv
 import math
@@ -24,14 +27,16 @@ ION = {                                                          # isotopia_py.c
 }
 UNIT = {"eV": 1e-6, "keV": 1e-3, "MeV": 1.0, "GeV": 1e3}         # energy units -> MeV
 NATURAL = list(range(1, 93))   # every element SRIM takes as a target, H to U
+INDEX = Path(__file__).resolve().parents[2] / "isotopia_py" / "srim_tables" / "index.csv"
 
-par, CSV, OUT = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+par, OUT = sys.argv[1], Path(sys.argv[2])
 ion_z, ion_mass = ION[par]
-sheet = {int(r["Z"]): r for r in csv.DictReader(open(CSV, encoding="utf-8-sig")) if r["default"] == "yes"}
+with open(INDEX, encoding="utf-8-sig", newline="") as fh:   # density, mass, phase per element
+    sheet = {int(r["Z"]): r for r in csv.DictReader(fh)}
 
 
 def bethe(E, Z, A, rho):
-    """ISOTOPIA's Bethe-Bloch, manual Eq. 4.29 (Leo 1994), in MeV/cm; A = sheet mass instead of
+    """ISOTOPIA's Bethe-Bloch, manual Eq. 4.29 (Leo 1994), in MeV/cm; A = index.csv mass instead of
     the integer A."""
     pmass, emass = ion_mass * 931.49410242, 0.510998950
     beta = math.sqrt(E * (E + 2 * pmass)) / (E + pmass)
@@ -56,7 +61,7 @@ for z in NATURAL:
     r = sheet[z]
     sym = r["symbol"].strip()
     t, rho_h, n_h, fac, rows = read(OUT / par / f"{par}_in_{sym}.txt")
-    rho, M = float(r["density_g_cm3"]), float(r["mass_u"])
+    rho, M = float(r["density_g_cm3"]), float(r["target_mass_u"])
     if abs(rho_h / rho - 1) > 5e-5: bad.append(f"{sym}: density {rho_h} vs {rho}")
     if abs(NA * rho_h / n_h / M - 1) > 1e-4: bad.append(f"{sym}: header mass {NA * rho_h / n_h:.4f} vs {M}")
     if abs(0.602214076 / fac / M - 1) > 1e-4: bad.append(f"{sym}: footer mass {0.602214076 / fac:.4f} vs {M}")

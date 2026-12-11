@@ -33,6 +33,8 @@ Physics model and assumptions
   than the mean depth by 1-4% for a particle stopping from 10 MeV and by 5-37% from 1 MeV. So
   the error is small for layers the beam crosses, and matters when it nearly stops in one.
 - The layer is uniform: one material, one density.
+- The layer is a flat slab of unlimited length and width, perpendicular to the beam, which
+  crosses it head-on. Only the thickness along the beam enters the energy loss.
 - A particle whose path length to E_floor is not longer than the layer is reported as stopped
   (exit energy 0). The last part of the track, below E_floor (1 keV for the SRIM tables), is
   not followed. For protons in Ni that is 66 angstrom (SRIM's projected range at 1 keV); in a

@@ -60,10 +60,18 @@ class Defaulted(dict):
 
 @dataclass
 class Layer:
-    """One layer of the stack other than the target, e.g. a capsule wall (not in ISOTOPIA 2.23).
+    """One layer of the stack other than the target (not in ISOTOPIA 2.23).
 
     Given with the keyword 'layer'; the energies are filled in by rates.setup_stopping.
     The target itself is not a Layer: State.target_layer holds its number in the stack.
+
+    Geometry is one-dimensional. Every layer, the target included, is a flat slab of
+    unlimited length and width, perpendicular to the beam, placed in line in the order of
+    the layer numbers. A layer has only a material (element or alloy), a density and a
+    thickness along the beam. It cannot surround or enclose the target, so the side walls of
+    a real capsule are not modelled. Atoms are counted only in the column under the beam:
+    Area [cm2] times the beam's path length in the layer [cm], with the same Area for every
+    layer.
     """
 
     number: int               # position along the beam: the beam crosses layer 1 first
@@ -159,7 +167,7 @@ class State:
     range_table: object = None            # energyloss.RangeTable of the target, or None
 
     # Layers in front of and behind the target (not in ISOTOPIA 2.23; keyword 'layer')
-    layers: list[Layer] = field(default_factory=list)   # capsule layers, in input order
+    layers: list[Layer] = field(default_factory=list)   # non-target layers, in input order
     target_layer: int = 0                 # number of the layer that is the target (0: no layers)
     Ebeam_incident: np.float32 = S(-1)    # beam energy before the front layers [MeV]
     beam_stops: bool = False              # the beam stops inside the target

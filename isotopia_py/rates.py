@@ -75,6 +75,10 @@ def setup_stopping(st: State) -> None:
     per cm3 from its mean mass per atom (alloys.csv). Each layer is uniform and the beam
     crosses it along its thickness; energies are mean energies (no straggling).
 
+    Geometry is one-dimensional: the target and the layers are flat parallel slabs of
+    unlimited length and width, perpendicular to the beam, in the order of their numbers.
+    Nothing can surround or enclose the target (see state.Layer).
+
     A beam that stops before the target is an error (nothing reaches the target). A beam that
     stops in the target or in a later layer gives a warning, and the layers behind it are
     marked as not reached. Isotope production in the layers is calculated afterwards, one

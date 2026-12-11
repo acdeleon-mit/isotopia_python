@@ -1,6 +1,6 @@
 """Make SRIM stopping tables for ISOTOPIA projectiles in all 92 elements, H to U.
 
-Usage:  python scripts/srim/make_tables.py <particle> element_data.csv "<SRIM folder>/SR Module" <output folder> [Z ...]
+Usage:  python scripts/srim/make_tables.py <particle> "<SRIM folder>/SR Module" <output folder> [Z ...]
         Z ...    optional atomic numbers: make only these elements (default: all 92)
         particle = p (proton), d (deuteron), t (triton), h (helium-3) or a (alpha): ISOTOPIA's
                    symbols (isotopia_py.constants.PARSYM)
@@ -12,14 +12,17 @@ Elements: all 92 from H to U, the targets SRIM accepts. For the 84 with a CIAAW 
 weight the target mass is that weight. For Tc, Pm, Po, At, Rn, Fr, Ra and Ac (no stable isotope)
 it is the longest-lived isotope in the ISOTOPIA decay library. At and Fr densities are
 estimates (Arblaster 2018).
-Per element, from the default row of element_data.csv:
-  target mass = mass_u (CIAAW standard atomic weight; abridged value where CIAAW gives an interval)
+Per element, from isotopia_py/srim_tables/index.csv:
+  target mass = target_mass_u (CIAAW standard atomic weight; abridged value where CIAAW gives an interval)
   density     = density_g_cm3 (25 degC; gases at 101.325 kPa)
   phase       = srim_phase (gas -> SRIM gas flag 1; Br and Hg liquids are run as solids)
 Ion Z and mass: ISOTOPIA's PARZ and PARMASS (isotopia_py.constants), so the ion mass is the
 atomic mass of H-1, H-2, H-3, He-3 or He-4 as ISOTOPIA writes it.
 Units: eV/(1E15 atoms/cm2) (SR Module code 7). Energies: 1 keV to 250 MeV (ISOTOPIA's Ebeam
 limit, manual Sec. 6.1) on SRIM's own grid.
+
+For developers only: end users never run SRIM; they use the tables and index.csv shipped in
+isotopia_py/srim_tables/. Reads index.csv from that folder, so it needs nothing outside the repo.
 """
 import csv
 import os
@@ -38,23 +41,24 @@ ION = {
 }
 EMIN_KEV, EMAX_KEV, UNITS = 1, 250000, 7
 NATURAL = list(range(1, 93))   # every element SRIM takes as a target, H to U
+INDEX = Path(__file__).resolve().parents[2] / "isotopia_py" / "srim_tables" / "index.csv"
 
-par, CSV, SRDIR, OUT = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
-ONLY = [int(z) for z in sys.argv[5:]] or NATURAL
+par, SRDIR, OUT = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+ONLY = [int(z) for z in sys.argv[4:]] or NATURAL
 assert all(z in NATURAL for z in ONLY), "element not in the table set"
 ion_z, ion_mass = ION[par]
 (OUT / par / "inputs").mkdir(parents=True, exist_ok=True)
 
-# ---- default row of each element from the data sheet ---------------------------------------
-rows = [r for r in csv.DictReader(open(CSV, encoding="utf-8-sig")) if r["default"] == "yes"]
-by_z = {int(r["Z"]): r for r in rows}
-assert all(z in by_z for z in NATURAL), "data sheet is missing an element"
+# ---- density, mass and phase of each element (index.csv: one row per element, its default form) --
+with open(INDEX, encoding="utf-8-sig", newline="") as fh:
+    by_z = {int(r["Z"]): r for r in csv.DictReader(fh)}
+assert all(z in by_z for z in NATURAL), "index.csv is missing an element"
 
 # ---- one SR Module run per element ----------------------------------------------------------
 for z in ONLY:
     r = by_z[z]
     sym = r["symbol"].strip()
-    name = r["crc_name"].split("(")[0].strip()          # SRIM label only, e.g. "Sulfur"
+    name = r["name"]                                    # SRIM label only, e.g. "Sulfur"
     gas = 1 if r["srim_phase"] == "gas" else 0
     fname = f"{par}_in_{sym}.txt"
     lines = [
@@ -63,7 +67,7 @@ for z in ONLY:
         "---Ion(Z), Ion Mass(u)", f"{ion_z}   {ion_mass}",
         "---Target Data: (Solid=0,Gas=1), Density(g/cm3), Compound Corr.", f"{gas}    {r['density_g_cm3']}    1",
         "---Number of Target Elements", " 1 ",
-        "---Target Elements: (Z), Target name, Stoich, Target Mass(u)", f'{z}   "{name}"   1   {r["mass_u"]}',
+        "---Target Elements: (Z), Target name, Stoich, Target Mass(u)", f'{z}   "{name}"   1   {r["target_mass_u"]}',
         "---Output Stopping Units (1-8)", f" {UNITS}",
         "---Ion Energy : E-Min(keV), E-Max(keV)", f" {EMIN_KEV}    {EMAX_KEV}",
     ]

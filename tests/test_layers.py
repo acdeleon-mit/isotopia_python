@@ -1,4 +1,4 @@
-"""Tests for the 'layer' keyword: the numbered stack of capsule layers and the target.
+"""Tests for the 'layer' keyword: the numbered stack of flat layers and the target.
 
 These need no cross-section library: they run the input checks, the stopping-power set-up
 (run.reacinitial -> rates.setup_stopping), the beam spectrum and the summary table.

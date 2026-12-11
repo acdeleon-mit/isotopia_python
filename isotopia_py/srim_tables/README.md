@@ -11,7 +11,9 @@ non-commercial terms and not covered by the MIT licence; see `NOTICE`.
 | `h/` | helium-3 (`h`) | `h_in_<Symbol>.txt` |
 | `a/` | alpha (`a`) | `a_in_<Symbol>.txt`, e.g. `a/a_in_Ni.txt` |
 
-`index.csv` lists every element with the density, target mass and phase used.
+`index.csv` lists every element with the density, target mass and phase used, and the
+source of each value with a link (`density_source`, `mass_source`) and its caveats
+(`density_flag`, `mass_flag`).
 
 ## Elements
 
@@ -68,8 +70,8 @@ HT9 14, IN718 15).
 | SR.IN field | Value |
 |---|---|
 | Ion | ISOTOPIA's `PARZ` and `PARMASS` (`isotopia_py/constants.py`): p = Z 1, 1.00782495281 u; d = Z 1, 2.01410195518 u; t = Z 1, 3.01604916211 u; h = Z 2, 3.01602879487 u; a = Z 2, 4.00260293529 u. SRIM labels them "Hydrogen" and "Helium" in the header. |
-| Target mass | `mass_u` in the group's `element_data.csv`: CIAAW standard atomic weight (abridged value where CIAAW gives an interval) |
-| Density | `density_g_cm3` in `element_data.csv`: 25 °C, gases at 101.325 kPa. Equal to `constants.RHOTABLE` (checked in `tests/test_srim.py`). |
+| Target mass | `target_mass_u` in `index.csv`: CIAAW standard atomic weight (abridged value where CIAAW gives an interval) |
+| Density | `density_g_cm3` in `index.csv`: 25 °C, gases at 101.325 kPa. Equal to `constants.RHOTABLE` (checked in `tests/test_srim.py`). |
 | Phase | SRIM gas flag for H, He, N, O, F, Ne, Cl, Ar, Kr, Xe, Rn; solid for all others |
 | Compound correction | 1 (none; single elements) |
 | Stopping units | eV/(1E15 atoms/cm2) (SR Module code 7) |
@@ -94,14 +96,14 @@ on density. Range and straggling depend on SRIM's density and are not used.
   from the stopping-table window digit for digit. These were H in Ni at default and at changed
   mass and density, and Fe in Fe at 3.5 MeV.
 - **Rebuilding:**
-  `python scripts/srim/make_tables.py p element_data.csv "<SRIM>/SR Module" <out>` rebuilds
+  `python scripts/srim/make_tables.py p "<SRIM>/SR Module" <out>` rebuilds
   the proton set (`a` for alphas) and writes each exact `SR.IN` next to the tables.
   `scripts/srim/check_tables.py` repeats the checks below.
 
 ## Checks
 
 - Every header's density and ion mass match the inputs, and the target mass implied by the
-  header matches the sheet.
+  header matches `index.csv`.
 - Our conversion to MeV/cm matches the MeV/mm factor SRIM prints in each file, to its 5 digits
   (`tests/test_srim.py`).
 - Electronic stopping vs ISOTOPIA's Bethe-Bloch (manual Eq. 4.29) at 50–250 MeV, Z ≥ 13:

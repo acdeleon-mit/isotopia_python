@@ -89,7 +89,7 @@ _TARGET_KEYWORDS = ("element", "mass", "ebeam", "eback", "thickness", "rho", "ta
 
 
 def layer_production(st: State, lines: list[str]) -> None:
-    """Isotope production in the layers around the target (not in ISOTOPIA 2.23).
+    """Isotope production in the layers in front of and behind the target (not in ISOTOPIA 2.23).
 
     Each layer the beam reaches is run as an ISOTOPIA target of its own: the natural element
     ('mass 0') at the layer's density, hit by the same beam (projectile, current, area,

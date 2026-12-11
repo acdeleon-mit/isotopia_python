@@ -11,7 +11,7 @@ Inputs, all from isotopia_py/srim_tables/:
   alloys.csv             density (g/cm3) and phase of each alloy
   alloy_composition.csv  atom fraction and atomic mass (u) of each element; the atom fractions
                          are the PNNL-15870 weight fractions converted with the CIAAW atomic
-                         weights of element_data.csv: x_i = (w_i/M_i) / sum_j (w_j/M_j)
+                         weights in index.csv: x_i = (w_i/M_i) / sum_j (w_j/M_j)
 SRIM settings as for the element tables (make_tables.py): ion Z and mass from ISOTOPIA's PARZ
 and PARMASS (isotopia_py.constants), units eV/(1E15 atoms/cm2) (code 7), 1 keV to
 250 MeV. Compound correction 1 = none: SRIM adds the element stoppings by Bragg's rule, which
@@ -19,6 +19,10 @@ is SRIM's own treatment of metal alloys (its compound corrections are for bonded
 
 An alloy SR Module gives no table for (for example one with more elements than SRIM accepts:
 TRIM takes up to 12 per layer) is reported at the end; the other alloys are still made.
+
+For developers only: end users never run SRIM; they use the tables, alloys.csv and
+alloy_composition.csv shipped in isotopia_py/srim_tables/. Reads its inputs from that folder,
+so it needs nothing outside the repo.
 """
 import csv
 import os
